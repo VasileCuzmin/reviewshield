@@ -1,0 +1,44 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Restaurant {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String   @unique
+  googleMapsUrl  String
+  reviews        Review[]
+  createdAt      DateTime @default(now())
+}
+
+model Review {
+  id             String           @id @default(uuid())
+  restaurantId   String
+  restaurant     Restaurant       @relation(fields: [restaurantId], references: [id])
+  tableNumber    Int
+  rating         Int
+  tags           String[]
+  comment        String?
+  status         ReviewStatus     @default(ACTION_REQUIRED)
+  createdAt      DateTime         @default(now())
+  analytics      ReviewAnalytics?
+}
+
+model ReviewAnalytics {
+  id                String   @id @default(uuid())
+  reviewId          String   @unique
+  review            Review   @relation(fields: [reviewId], references: [id])
+  category          String   // ex: KITCHEN, SERVICE
+  subCategory       String   // ex: COLD_FOOD
+  actionableInsight String
+}
+
+enum ReviewStatus {
+  ACTION_REQUIRED
+  IN_PROGRESS
+  RESOLVED
+}
